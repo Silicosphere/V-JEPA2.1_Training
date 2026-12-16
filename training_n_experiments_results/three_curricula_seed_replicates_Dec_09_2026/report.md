@@ -16,7 +16,7 @@
 
 In short: putting the least surprising clips first reliably slows the decrease of held-out loss. Putting the most surprising clips first is indistinguishable from random order for most of the pass. Its held-out loss then rises as its data becomes the least surprising, while its RankMe stays highest. As in the first experiment, none of this is yet a statement about feature quality (Section 6).
 
-Figures: `figures/replicates_heldout.png` and `figures/replicates_vs_random.png`, explained in Section 4.
+Figures: `figures/replicates_heldout.png` and `figures/replicates_vs_random.png` aggregate the seeds; `figures/seed<S>_heldout.png` shows each seed alone. All are explained in Section 4.
 
 ---
 
@@ -151,6 +151,8 @@ Both are measured every 10,000 clips and at the end of the pass, on identical in
 
 **`figures/replicates_vs_random.png`.** For each seed, each curriculum's value minus `random`'s value under the same seed. This removes what a seed does to all three curricula alike. The thin lines are the four seeds and the bold line is their mean. Above zero means a higher loss (left) or a higher RankMe (right) than `random`. This is the figure that answers "is it a coincidence": a difference is robust where all thin lines are on the same side of zero.
 
+**`figures/seed<S>_heldout.png`, for seeds 239, 1, 2 and 3.** These have the same two panels as `replicates_heldout.png`, but for one seed alone, with its three curricula and the GPU named in the title. The axes are identical in all four figures, so they can be compared directly. `seed239_heldout.png` shows the same data as the first report's figures.
+
 ---
 
 ## 5. Checkpoints
@@ -192,10 +194,10 @@ The caveats of the first report still apply, except the two this experiment addr
 
 ## 7. Reproducing
 
-**Code.** The code is branch `curriculum-prep`, commit `1fd21b9`. It is the first report's patch plus `code/replicates.patch`, two commits:
+**Code.** The code is branch `curriculum-prep`, commit `1dbdcc6`. It is the first report's patch plus `code/replicates.patch`, three commits:
 
 - `99dd6d6`: the fixed held-out seed, the per-10k checkpoints and `scripts/train/replicate.sbatch`;
-- `1fd21b9`: `scripts/analysis/plot_replicates.py`.
+- `1fd21b9` and `1dbdcc6`: `scripts/analysis/plot_replicates.py`.
 
 If the branch is gone, rebuild it from `main`:
 
@@ -205,7 +207,7 @@ git am training_n_experiments_results/three_curricula_one_epoch_results_Nov_25_2
 git am training_n_experiments_results/three_curricula_seed_replicates_Dec_09_2026/code/replicates.patch
 ```
 
-This was verified to give exactly the tree of `1fd21b9` (`7b7d3b2c…`).
+This was verified to give exactly the tree of `1dbdcc6` (`18551836…`).
 
 **Data and environment.** Exactly as in Appendix A of the first report.
 
@@ -233,7 +235,8 @@ This reads the run folders on `/data`. The same data are in `results/`.
 | Path | What it is |
 |---|---|
 | `report.md` | this document |
-| `figures/replicates_heldout.png`, `figures/replicates_vs_random.png` | the two figures (Section 4) |
+| `figures/replicates_heldout.png`, `figures/replicates_vs_random.png` | the two aggregate figures (Section 4) |
+| `figures/seed{239,1,2,3}_heldout.png` | held-out loss and RankMe of each seed alone (Section 4) |
 | `results/summary.csv` | one row per run, all 12 runs including seed 239: GPU, wall time, loss at step 0, 100k and end, lowest loss and where, RankMe at 100k and end |
 | `results/seed<S>/<curriculum>/eval_r0.csv` | held-out evaluations of each replicate run (the data behind the figures) |
 | `results/seed<S>/<curriculum>/log_r0.csv.gz` | per-step training log of each replicate run |

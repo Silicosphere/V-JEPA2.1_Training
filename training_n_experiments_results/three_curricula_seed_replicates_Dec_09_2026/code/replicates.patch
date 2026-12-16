@@ -1,7 +1,7 @@
 From 99dd6d6d531e13d041772e9052f3e1f976d70abb Mon Sep 17 00:00:00 2001
 From: Mohamed Gad <mohamedgad.tg@gmail.com>
 Date: Tue, 8 Dec 2026 20:51:28 +0000
-Subject: [PATCH 1/2] Add seed replicates of the three curricula with a fixed
+Subject: [PATCH 1/3] Add seed replicates of the three curricula with a fixed
  held-out seed
 
 Every 10,000 clips a checkpoint is kept (clipsNNNNNN.pth.tar). eval.seed fixes
@@ -155,7 +155,7 @@ index 0000000..cf931b3
 From 1fd21b9ff81e39b11af895f116cc958395c11a07 Mon Sep 17 00:00:00 2001
 From: Mohamed Gad <mohamedgad.tg@gmail.com>
 Date: Wed, 9 Dec 2026 20:36:04 +0000
-Subject: [PATCH 2/2] Plot the seed replicates of the three curricula
+Subject: [PATCH 2/3] Plot the seed replicates of the three curricula
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -321,6 +321,76 @@ index 0000000..241d355
 +
 +if __name__ == "__main__":
 +    main()
+-- 
+2.43.0
+
+
+From 1dbdcc62f0cf084efa4afe9a4056b180d267d1c4 Mon Sep 17 00:00:00 2001
+From: Mohamed Gad <mohamedgad.tg@gmail.com>
+Date: Wed, 16 Dec 2026 20:41:20 +0000
+Subject: [PATCH 3/3] Plot each seed of the curriculum replicates on its own
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ scripts/analysis/plot_replicates.py | 31 ++++++++++++++++++++++++++++-
+ 1 file changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/analysis/plot_replicates.py b/scripts/analysis/plot_replicates.py
+index 241d355..4770b24 100644
+--- a/scripts/analysis/plot_replicates.py
++++ b/scripts/analysis/plot_replicates.py
+@@ -8,7 +8,8 @@ held-out inputs (eval.seed 239).
+ 
+ writes DIR/replicates_heldout.png (held-out loss and RankMe: each seed thin,
+ the mean over seeds bold) and DIR/replicates_vs_random.png (top - random and
+-low - random within each seed: same seed, same GPU, only the order differs).
++low - random within each seed: same seed, same GPU, only the order differs) and
++DIR/seed<S>_heldout.png (held-out loss and RankMe of one seed alone, same axes).
+ """
+ 
+ import argparse
+@@ -139,6 +140,32 @@ def plot_vs_random(out):
+            "single seeds, bold lines their mean", out)
+ 
+ 
++GPUS = {239: "top and low on RTX 5090, random on RTX 5070 Ti", 1: "RTX 5090", 2: "RTX 3090",
++        3: "RTX 5090"}
++
++
++def plot_seed(seed, out):
++    # One seed alone, same axes as plot_heldout so the figures compare directly
++    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.8), facecolor=SURFACE)
++    ends1, ends2 = [], []
++    for name, color, label in CURRICULA:
++        e = load(seed, name)
++        x = e.index / 1000
++        ax1.plot(x, e.loss_pred, color=color, linewidth=2, marker="o", markersize=3.5, label=label)
++        ax2.plot(x, e.rankme, color=color, linewidth=2, marker="o", markersize=3.5, label=label)
++        ends1.append((x[-1], e.loss_pred.iloc[-1], f"{name} {e.loss_pred.iloc[-1]:.3f}"))
++        ends2.append((x[-1], e.rankme.iloc[-1], f"{name} {e.rankme.iloc[-1]:.0f}"))
++    style(ax1, "Held-out loss", "prediction loss")
++    style(ax2, "Held-out RankMe", "RankMe")
++    ax1.set_ylim(0.46, 0.64)
++    ax1.text(0.98, 0.97, f"step 0: {e.loss_pred.iloc[0]:.3f} (off scale)", transform=ax1.transAxes,
++             ha="right", va="top", color=INK2, fontsize=8)
++    ax2.set_ylim(0, 175)
++    label_ends(ax1, ends1)
++    label_ends(ax2, ends2)
++    finish(fig, ax1, f"Seed {seed} ({GPUS[seed]})", out)
++
++
+ def main():
+     p = argparse.ArgumentParser()
+     p.add_argument("--out-dir", required=True)
+@@ -146,6 +173,8 @@ def main():
+     os.makedirs(args.out_dir, exist_ok=True)
+     plot_heldout(os.path.join(args.out_dir, "replicates_heldout.png"))
+     plot_vs_random(os.path.join(args.out_dir, "replicates_vs_random.png"))
++    for seed in SEEDS:
++        plot_seed(seed, os.path.join(args.out_dir, f"seed{seed}_heldout.png"))
+ 
+ 
+ if __name__ == "__main__":
 -- 
 2.43.0
 
