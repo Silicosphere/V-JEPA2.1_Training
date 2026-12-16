@@ -19,6 +19,8 @@
 
 Figures: `figures/curricula_loss.png` and `figures/curricula_rankme.png`. Section 6 defines every quantity they show.
 
+**Update (Dec 9, 2026).** The experiment was repeated with three more seeds and a second GPU type: [`../three_curricula_seed_replicates_Dec_09_2026/report.md`](../three_curricula_seed_replicates_Dec_09_2026/report.md). Two results held up in every seed: `low` stays above `random`, and `top` rises at the end. The difference between `top` and `random` before the end did not hold up: its sign depends on the seed.
+
 ### Contents of this folder
 
 The folder is self-contained. Appendix A explains how to rebuild the whole experiment from it, even if the `curriculum-prep` branch and the run folders on `/data` no longer exist.
